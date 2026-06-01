@@ -1,0 +1,11 @@
+-- NOTE: The schema is defined in code as SQLAlchemy 2.0 ORM models
+-- (src/db_models.py) and created at startup via Base.metadata.create_all (see
+-- src/db.py), after CREATE EXTENSION vector / pg_trgm. This file is kept only as a
+-- human-readable reference of the resulting tables; it is NOT executed at runtime.
+--
+--   episodes   — lossless raw messages (one row per message); content_tsv + embedding
+--   entities   — graph nodes, resolved/dedup'd per user
+--   statements — graph edges + typed bitemporal memories (valid/transaction time)
+--
+-- See src/db_models.py for the authoritative column types, indexes (HNSW vector,
+-- GIN tsvector, GIN trigram) and ON DELETE CASCADE foreign keys.

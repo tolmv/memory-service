@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Virtualenvs
+.venv/
+venv/
+
+# Env / secrets
+.env
+
+# Logs / scratch
+*.log
+.DS_Store
+
+# Benchmark dataset (277 MB LongMemEval haystack — not part of the service) and outputs
+data/
+results/

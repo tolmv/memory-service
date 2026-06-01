@@ -1,0 +1,115 @@
+{
+  "description": "Self-eval fixtures: scripted conversations + probe queries with expected facts. Ingested via POST /turns, probed via POST /recall. Metric: fraction of expected facts that appear in the returned context.",
+  "scenarios": [
+    {
+      "name": "employment_supersession_and_implicit_residence",
+      "user_id": "fix-emp",
+      "turns": [
+        {
+          "session_id": "fix-emp-s1",
+          "timestamp": "2024-01-10T09:00:00Z",
+          "messages": [
+            {"role": "user", "content": "I work at Stripe as a backend engineer, and I just adopted a dog named Biscuit."},
+            {"role": "assistant", "content": "Congrats on Biscuit! How is the new job at Stripe going?"}
+          ]
+        },
+        {
+          "session_id": "fix-emp-s2",
+          "timestamp": "2024-02-20T08:30:00Z",
+          "messages": [
+            {"role": "user", "content": "Took Biscuit for a walk around Berlin this morning, the weather was great."},
+            {"role": "assistant", "content": "Sounds lovely. Berlin mornings can be beautiful."}
+          ]
+        },
+        {
+          "session_id": "fix-emp-s3",
+          "timestamp": "2024-03-15T14:00:00Z",
+          "messages": [
+            {"role": "user", "content": "Big update: I left Stripe and just started at Notion as a product manager."},
+            {"role": "assistant", "content": "Exciting move into PM at Notion! Congratulations."}
+          ]
+        }
+      ],
+      "probes": [
+        {"query": "Where does the user work now?", "expected_facts": ["Notion"]},
+        {"query": "What is the name of the user's dog?", "expected_facts": ["Biscuit"]},
+        {"query": "Which city does the user live in?", "expected_facts": ["Berlin"]}
+      ]
+    },
+    {
+      "name": "preferences_diet_allergy",
+      "user_id": "fix-pref",
+      "turns": [
+        {
+          "session_id": "fix-pref-s1",
+          "timestamp": "2024-03-20T19:00:00Z",
+          "messages": [
+            {"role": "user", "content": "Just so you know, I'm vegetarian and I'm allergic to shellfish. Also I prefer short, direct answers."},
+            {"role": "assistant", "content": "Noted — vegetarian, shellfish allergy, and concise answers."}
+          ]
+        }
+      ],
+      "probes": [
+        {"query": "What are the user's dietary restrictions?", "expected_facts": ["vegetarian", "shellfish"]},
+        {"query": "How does the user prefer responses?", "expected_facts": ["direct"]}
+      ]
+    },
+    {
+      "name": "opinion_arc_typescript",
+      "user_id": "fix-op",
+      "turns": [
+        {
+          "session_id": "fix-op-s1",
+          "timestamp": "2024-01-01T10:00:00Z",
+          "messages": [{"role": "user", "content": "I absolutely love TypeScript, it's my favorite language."}]
+        },
+        {
+          "session_id": "fix-op-s2",
+          "timestamp": "2024-02-01T10:00:00Z",
+          "messages": [{"role": "user", "content": "Honestly TypeScript generics are starting to annoy me."}]
+        },
+        {
+          "session_id": "fix-op-s3",
+          "timestamp": "2024-03-01T10:00:00Z",
+          "messages": [{"role": "user", "content": "TypeScript is fine for big projects, but I'd use Python for quick scripts."}]
+        }
+      ],
+      "probes": [
+        {"query": "What does the user think about TypeScript?", "expected_facts": ["TypeScript"], "forbidden": []}
+      ]
+    },
+    {
+      "name": "multi_hop_dog_city",
+      "user_id": "fix-mh",
+      "turns": [
+        {
+          "session_id": "fix-mh-s1",
+          "timestamp": "2024-02-05T11:00:00Z",
+          "messages": [{"role": "user", "content": "My dog Biscuit is a golden retriever, super energetic."}]
+        },
+        {
+          "session_id": "fix-mh-s2",
+          "timestamp": "2024-02-10T11:00:00Z",
+          "messages": [{"role": "user", "content": "I live in Lisbon and the parks here are perfect for dogs."}]
+        }
+      ],
+      "probes": [
+        {"query": "What city does the user who owns the dog Biscuit live in?", "expected_facts": ["Lisbon"]}
+      ]
+    },
+    {
+      "name": "noise_resistance",
+      "user_id": "fix-noise",
+      "turns": [
+        {
+          "session_id": "fix-noise-s1",
+          "timestamp": "2024-03-01T07:00:00Z",
+          "messages": [{"role": "user", "content": "I had a black coffee this morning, nothing special."}]
+        }
+      ],
+      "probes": [
+        {"query": "What is the user's favorite programming language?", "expected_facts": [], "forbidden": ["python", "java", "rust", "typescript"]}
+      ]
+    }
+  ]
+}

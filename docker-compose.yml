@@ -1,0 +1,54 @@
+services:
+  # Postgres + pgvector — the single backing store. Data persists across
+  # `docker compose down && up` via the named `pgdata` volume (Hard Constraint §5).
+  # For local development you can bring up just this (`docker compose up -d db`) and run
+  # uvicorn on the host pointed at it (host port 5433).
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: memory
+      POSTGRES_PASSWORD: memory
+      POSTGRES_DB: memory
+    ports:
+      # Host 5433 → container 5432, to avoid colliding with a native Postgres on 5432.
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    command: ["postgres", "-c", "max_connections=200"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U memory -d memory"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  # The memory service. `docker compose up -d` boots this together with the db on :8080,
+  # with no manual setup (Setup §8). It waits for the db to be healthy before starting.
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    environment:
+      # Always talk to the bundled db over the compose network. Set explicitly (not
+      # interpolated) so a dev DATABASE_URL in a local .env can't point the container at
+      # localhost/Neon by accident. To run against Neon instead, run uvicorn on the host
+      # with your own .env rather than this container.
+      DATABASE_URL: postgresql://memory:memory@db:5432/memory
+      # Supplied by the evaluator via a .env file in this directory (or the shell env).
+      # Unset → the service still boots and serves in degraded lexical-only mode.
+      GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
+      # Optional Bearer token; unset → auth is disabled.
+      MEMORY_AUTH_TOKEN: ${MEMORY_AUTH_TOKEN:-}
+      # Connection pool sized for the bundled Postgres (max_connections=200).
+      DB_POOL_SIZE: "20"
+      DB_MAX_OVERFLOW: "10"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:
